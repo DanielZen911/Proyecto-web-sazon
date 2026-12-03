@@ -1,3 +1,4 @@
+import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 import styles from './CatalogoPage.module.css'
@@ -45,6 +46,8 @@ function CatalogoPage() {
           ))}
         </div>
       ) : null}
+      
+      <PresentacionesTabla />
     </section>
   )
 }
