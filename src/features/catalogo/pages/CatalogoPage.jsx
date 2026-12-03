@@ -1,9 +1,33 @@
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 import styles from './CatalogoPage.module.css'
+import { useSearch } from '@/core/context/SearchContext'
 
 function CatalogoPage() {
   const { productos, isLoading, error, isEmpty } = useCatalogo()
+  const { terminoBusqueda } = useSearch()
+  const termino = terminoBusqueda.toLowerCase().trim()
+  const productosFiltrados = productos.filter((producto) => {
+     if (!termino) return true
+  const coincideNombre = producto.nombre?.toLowerCase().includes(termino) 
+  const coincideMarca = producto.marca?.toLowerCase().includes(termino) 
+  const coincideCategoria = producto.categoria?.toLowerCase().includes(termino) 
+  const coincideDescripcion = producto.descripcion?.toLowerCase().includes(termino)
+
+  const estadoTexto = producto.disponible ? 'disponible disponibles' : 'no disponible agotado agotados' 
+  const coincideDisponibilidad = 
+  producto.disponibilidad?.toLowerCase().includes(termino) ||
+  estadoTexto.includes(termino)
+
+  return(
+    coincideNombre || 
+    coincideMarca || 
+    coincideCategoria || 
+    coincideDescripcion || 
+    coincideDisponibilidad 
+  )
+})
+const sinResultadosDeBusqueda = Boolean(termino) && productosFiltrados.length === 0
 
   return (
     <section className={styles.module} aria-labelledby="catalogo-titulo">
@@ -19,6 +43,7 @@ function CatalogoPage() {
           Cargando productos del catálogo...
         </article>
       ) : null}
+      
 
       {error ? (
         <article className={`${styles.statusCard} ${styles.statusError}`} role="alert">
@@ -32,9 +57,15 @@ function CatalogoPage() {
         </article>
       ) : null}
 
-      {!isLoading && !error && !isEmpty ? (
+      {!isLoading && !error && !isEmpty && sinResultadosDeBusqueda ? (
+        <article role="status">
+           No se encontraron productos disponibles para "{terminoBusqueda}".
+        </article>
+        ) : null}
+        
+      {!isLoading && !error && !isEmpty && sinResultadosDeBusqueda ? (
         <div className={styles.vitrinaGrid}>
-          {productos.map((producto) => (
+          {productosFiltrados.map((producto) => (
             <ProductCard
               key={producto.id}
               nombre={producto.nombre}
