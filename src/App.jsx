@@ -1,10 +1,15 @@
 import { AuthProvider } from '@/core/context/AuthContext'
 import AppRouter from '@/core/router/AppRouter'
+import { SearchProvider } from '@/core/context/SearchContext'
 
 function App() {
   return (
     <AuthProvider>
+      <SearchProvider>
+
       <AppRouter />
+
+      </SearchProvider>
     </AuthProvider>
   )
 }
