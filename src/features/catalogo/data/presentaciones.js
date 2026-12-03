@@ -1,8 +1,8 @@
-import doriaLogo from '@/assets/doriapng.png'
-import noelLogo from '@/assets/noel.svg'
-import nutresaLogo from '@/assets/nutresa.png'
-import pietranLogo from '@/assets/pietran.png'
-import zenuLogo from '@/assets/zenu.png'
+import doriaLogo from '@/assets/images/doriapng.png'
+import noelLogo from '@/assets/images/noel.svg'
+import nutresaLogo from '@/assets/images/nutresa.png'
+import pietranLogo from '@/assets/images/pietran.png'
+import zenuLogo from '@/assets/images/zenu.png'
 
 export const PRESENTACIONES_SEMILLA = [
   {
