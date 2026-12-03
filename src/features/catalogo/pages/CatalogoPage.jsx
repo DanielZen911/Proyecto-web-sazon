@@ -1,5 +1,5 @@
-import ProductCard from './components/ProductCard'
-import { useCatalogo } from './hooks/useCatalogo'
+import ProductCard from '@/features/catalogo/components/ProductCard'
+import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 import styles from './CatalogoPage.module.css'
 
 function CatalogoPage() {
