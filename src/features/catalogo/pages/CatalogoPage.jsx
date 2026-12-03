@@ -1,14 +1,17 @@
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 import styles from './CatalogoPage.module.css'
-import { useSearch } from '@/core/context/SearchContext'
+import { useSearch } from '@/core/context/useSearch'
 
 function CatalogoPage() {
   const { productos, isLoading, error, isEmpty } = useCatalogo()
   const { terminoBusqueda } = useSearch()
   const termino = terminoBusqueda.toLowerCase().trim()
-  const productosFiltrados = productos.filter((producto) => {
+
+
+  const productosFiltrados = (productos|| []).filter((producto) => {
      if (!termino) return true
+
   const coincideNombre = producto.nombre?.toLowerCase().includes(termino) 
   const coincideMarca = producto.marca?.toLowerCase().includes(termino) 
   const coincideCategoria = producto.categoria?.toLowerCase().includes(termino) 

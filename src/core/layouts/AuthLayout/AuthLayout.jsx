@@ -10,7 +10,7 @@ import pietranLogo from '@/assets/images/pietran.png'
 import zenuLogo from '@/assets/images/zenu.png'
 import { useAuth } from '@/core/context/useAuth'
 import styles from './AuthLayout.module.css'
-import { useSearch } from '@/core/context/SearchContext'
+import { useSearch } from '@/core/context/useSearch'
 
 const SIDEBAR_PIN_KEY = 'sazon.sidebar.pinned'
 
