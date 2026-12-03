@@ -1,11 +1,50 @@
+import ProductCard from './components/ProductCard'
+import { useCatalogo } from './hooks/useCatalogo'
 import styles from './CatalogoPage.module.css'
 
 function CatalogoPage() {
+  const { productos, isLoading, error, isEmpty } = useCatalogo()
+
   return (
-    <section className={styles.module}>
-      <h1>Catálogo Nutresa</h1>
-      <p>Explora el portafolio oficial por marca, categoría y disponibilidad.</p>
-      <article className={styles.placeholderCard}>Placeholder del catálogo de productos (en construcción).</article>
+    <section className={styles.module} aria-labelledby="catalogo-titulo">
+      <header className={styles.header}>
+        <h1 id="catalogo-titulo">Catálogo Nutresa</h1>
+        <p className={styles.subtitle}>
+          Explora el portafolio oficial por marca, categoría y disponibilidad.
+        </p>
+      </header>
+
+      {isLoading ? (
+        <article className={styles.statusCard} role="status">
+          Cargando productos del catálogo...
+        </article>
+      ) : null}
+
+      {error ? (
+        <article className={`${styles.statusCard} ${styles.statusError}`} role="alert">
+          {error}
+        </article>
+      ) : null}
+
+      {isEmpty ? (
+        <article className={styles.statusCard}>
+          No hay productos disponibles en este momento.
+        </article>
+      ) : null}
+
+      {!isLoading && !error && !isEmpty ? (
+        <div className={styles.vitrinaGrid}>
+          {productos.map((producto) => (
+            <ProductCard
+              key={producto.id}
+              nombre={producto.nombre}
+              marca={producto.marca}
+              categoria={producto.categoria}
+              imagen={producto.imagen}
+            />
+          ))}
+        </div>
+      ) : null}
     </section>
   )
 }
