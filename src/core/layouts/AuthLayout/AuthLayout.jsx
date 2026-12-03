@@ -10,6 +10,7 @@ import pietranLogo from '@/assets/images/pietran.png'
 import zenuLogo from '@/assets/images/zenu.png'
 import { useAuth } from '@/core/context/useAuth'
 import styles from './AuthLayout.module.css'
+import { useSearch } from '@/core/context/SearchContext'
 
 const SIDEBAR_PIN_KEY = 'sazon.sidebar.pinned'
 
@@ -47,6 +48,7 @@ const breadcrumbMap = {
 }
 
 function AuthLayout() {
+  const { terminoBusqueda, setTerminoBusqueda } = useSearch()
   const { isAuthenticated, user, theme, toggleTheme } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -114,12 +116,15 @@ function AuthLayout() {
           </Link>
         </div>
 
+
         <label className={styles.searchWrap}>
-          <input
-            type="search"
-            placeholder="Buscar recetas, productos Nutresa, módulos..."
-            className={styles.searchInput}
-          />
+           <input
+         type="search"
+         placeholder="Buscar recetas, productos Nutresa, módulos..."
+         className={styles.searchInput}
+         value={terminoBusqueda}
+         onChange={(e) => setTerminoBusqueda(e.target.value)}
+         />
         </label>
 
         <div className={styles.topRight}>
