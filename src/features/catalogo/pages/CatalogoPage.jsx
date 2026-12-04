@@ -1,6 +1,10 @@
 import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
+// ===== G1-CAT · Categorías · inicio (imports) =====
+import CategoriaList from '@/features/catalogo/components/CategoriaList'
+import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
+// ===== G1-CAT · Categorías · fin (imports) =====
 import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
 
@@ -16,9 +20,16 @@ function CatalogoPage() {
   const { terminoBusqueda='' } = useSearch()
   const termino=normalizarTexto(terminoBusqueda)
   
+  // ===== G1-CAT · Categorías · inicio (estado) =====
+  const {
+    categorias,
+    isLoading: isLoadingCategorias,
+    error: errorCategorias,
+    isEmpty: isEmptyCategorias,
+  } = useCategorias()
+  // ===== G1-CAT · Categorías · fin (estado) =====
 
-
-  const productosFiltrados = (productos || []).filter((producto) => {
+const productosFiltrados = (productos || []).filter((producto) => {
      if (!termino) return true
 
   const coincideNombre = normalizarTexto(producto.nombre).includes(termino) 
@@ -39,8 +50,11 @@ function CatalogoPage() {
     coincideDisponibilidad 
   )
 })
+
 const sinResultadosDeBusqueda = Boolean(termino) && productosFiltrados.length === 0
 const catalogoVacio=!termino && (!productos || productos.length === 0)
+
+  
   return (
     <section className={styles.module} aria-labelledby="catalogo-titulo">
       <header className={styles.header}>
@@ -49,6 +63,15 @@ const catalogoVacio=!termino && (!productos || productos.length === 0)
           Explora el portafolio oficial por marca, categoría y disponibilidad.
         </p>
       </header>
+
+      {/* ===== G1-CAT · Categorías · inicio (vista) ===== */}
+      <CategoriaList
+        categorias={categorias}
+        isLoading={isLoadingCategorias}
+        error={errorCategorias}
+        isEmpty={isEmptyCategorias}
+      />
+      {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
 
       {isLoading ? (
         <article className={styles.statusCard} role="status">
@@ -88,7 +111,7 @@ const catalogoVacio=!termino && (!productos || productos.length === 0)
           ))}
         </div>
       ) : null}
-      
+
       <PresentacionesTabla />
     </section>
   )
