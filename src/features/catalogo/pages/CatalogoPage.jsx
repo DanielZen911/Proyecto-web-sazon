@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
@@ -5,21 +6,25 @@ import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 import CategoriaList from '@/features/catalogo/components/CategoriaList'
 import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
 // ===== G1-CAT · Categorías · fin (imports) =====
+// ===== G1-MAR · Marca · inicio (imports) =====
+import MarcaFiltro from '@/features/catalogo/components/MarcaFiltro'
+import { useMarcas } from '@/features/catalogo/hooks/useMarcas'
+// ===== G1-MAR · Marca · fin (imports) =====
 import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
 
-const normalizarTexto = (texto= '') =>
-String (texto || '')
-.normalize('NFD')
-.replace(/[\u0300-\u036f]/g, '')
-.toLowerCase()
-.trim()
+const normalizarTexto = (texto = '') =>
+  String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
 
 function CatalogoPage() {
-  const { productos=[], isLoading, error } = useCatalogo()
-  const { terminoBusqueda='' } = useSearch()
-  const termino=normalizarTexto(terminoBusqueda)
-  
+  const { productos = [], isLoading, error } = useCatalogo()
+  const { terminoBusqueda = '' } = useSearch()
+  const termino = normalizarTexto(terminoBusqueda)
+
   // ===== G1-CAT · Categorías · inicio (estado) =====
   const {
     categorias,
@@ -29,32 +34,57 @@ function CatalogoPage() {
   } = useCategorias()
   // ===== G1-CAT · Categorías · fin (estado) =====
 
-const productosFiltrados = (productos || []).filter((producto) => {
-     if (!termino) return true
+  // ===== G1-MAR · Marca · inicio (estado) =====
+  const { marcas, cargandoMarcas, errorMarcas } = useMarcas()
+  const [marcaSeleccionada, setMarcaSeleccionada] = useState(null)
 
-  const coincideNombre = normalizarTexto(producto.nombre).includes(termino) 
-  const coincideMarca = normalizarTexto(producto.marca).includes(termino) 
-  const coincideCategoria = normalizarTexto(producto.categoria).includes(termino) 
-  const coincideDescripcion = normalizarTexto(producto.descripcion).includes(termino)
-
-  const estadoTexto = producto.disponible ? 'disponible disponibles' : 'no disponible agotado agotados' 
-  const coincideDisponibilidad = 
-  producto.disponibilidad?.toLowerCase().includes(termino) ||
-  estadoTexto.includes(termino)
-
-  return(
-    coincideNombre || 
-    coincideMarca || 
-    coincideCategoria || 
-    coincideDescripcion || 
-    coincideDisponibilidad 
+  const marcaActual = (marcas || []).find(
+    (m) => Number(m.idMarca) === Number(marcaSeleccionada)
   )
-})
 
-const sinResultadosDeBusqueda = Boolean(termino) && productosFiltrados.length === 0
-const catalogoVacio=!termino && (!productos || productos.length === 0)
+  const productosPorMarca =
+    marcaSeleccionada === null
+      ? productos || []
+      : (productos || []).filter((p) => {
+          if (p.idMarca !== undefined && p.idMarca !== null) {
+            return Number(p.idMarca) === Number(marcaSeleccionada)
+          }
+          return (
+            normalizarTexto(p.marca) ===
+            normalizarTexto(marcaActual?.nombreMarca)
+          )
+        })
+  // ===== G1-MAR · Marca · fin (estado) =====
 
-  
+  const productosFiltrados = productosPorMarca.filter((producto) => {
+    if (!termino) return true
+
+    const coincideNombre = normalizarTexto(producto.nombre).includes(termino)
+    const coincideMarca = normalizarTexto(producto.marca).includes(termino)
+    const coincideCategoria = normalizarTexto(producto.categoria).includes(termino)
+    const coincideDescripcion = normalizarTexto(producto.descripcion).includes(termino)
+
+    const estadoTexto = producto.disponible
+      ? 'disponible disponibles'
+      : 'no disponible agotado agotados'
+    const coincideDisponibilidad =
+      producto.disponibilidad?.toLowerCase().includes(termino) ||
+      estadoTexto.includes(termino)
+
+    return (
+      coincideNombre ||
+      coincideMarca ||
+      coincideCategoria ||
+      coincideDescripcion ||
+      coincideDisponibilidad
+    )
+  })
+
+  const sinResultadosDeBusqueda = Boolean(termino) && productosFiltrados.length === 0
+  const sinResultadosPorMarca =
+    !termino && marcaSeleccionada !== null && productosFiltrados.length === 0
+  const catalogoVacio = !termino && (!productos || productos.length === 0)
+
   return (
     <section className={styles.module} aria-labelledby="catalogo-titulo">
       <header className={styles.header}>
@@ -63,6 +93,16 @@ const catalogoVacio=!termino && (!productos || productos.length === 0)
           Explora el portafolio oficial por marca, categoría y disponibilidad.
         </p>
       </header>
+
+      {/* ===== G1-MAR · Marca · inicio (vista) ===== */}
+      <MarcaFiltro
+        marcas={marcas}
+        marcaSeleccionada={marcaSeleccionada}
+        onSeleccionarMarca={setMarcaSeleccionada}
+        cargando={cargandoMarcas}
+        error={errorMarcas}
+      />
+      {/* ===== G1-MAR · Marca · fin (vista) ===== */}
 
       {/* ===== G1-CAT · Categorías · inicio (vista) ===== */}
       <CategoriaList
@@ -78,26 +118,31 @@ const catalogoVacio=!termino && (!productos || productos.length === 0)
           Cargando productos del catálogo...
         </article>
       ) : null}
-      
 
       {error ? (
         <article className={`${styles.statusCard} ${styles.statusError}`} role="alert">
           {error}
         </article>
       ) : null}
-      {!isLoading && !error && catalogoVacio ?(
+
+      {!isLoading && !error && catalogoVacio ? (
         <article className={styles.statusCard}>
           No hay productos disponibles en este momento
         </article>
-      ): null}
-      
+      ) : null}
+
+      {!isLoading && !error && sinResultadosPorMarca ? (
+        <article className={styles.statusCard} role="status">
+          No hay productos para la marca seleccionada.
+        </article>
+      ) : null}
 
       {!isLoading && !error && sinResultadosDeBusqueda ? (
-        <article className={styles.statusCard}role="status">
-           No se encontraron productos disponibles para "{terminoBusqueda}".
+        <article className={styles.statusCard} role="status">
+          No se encontraron productos disponibles para "{terminoBusqueda}".
         </article>
-        ) : null}
-        
+      ) : null}
+
       {!isLoading && !error && productosFiltrados.length > 0 ? (
         <div className={styles.vitrinaGrid}>
           {productosFiltrados.map((producto) => (
