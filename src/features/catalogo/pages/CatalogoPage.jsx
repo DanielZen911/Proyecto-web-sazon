@@ -3,19 +3,27 @@ import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
 
+const normalizarTexto = (texto= '') =>
+String (texto || '')
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g, '')
+.toLowerCase()
+.trim()
+
 function CatalogoPage() {
   const { productos=[], isLoading, error } = useCatalogo()
   const { terminoBusqueda='' } = useSearch()
-  const termino = (terminoBusqueda || '').toLowerCase().trim()
+  const termino=normalizarTexto(terminoBusqueda)
+  
 
 
   const productosFiltrados = (productos || []).filter((producto) => {
      if (!termino) return true
 
-  const coincideNombre = producto.nombre?.toLowerCase().includes(termino) 
-  const coincideMarca = producto.marca?.toLowerCase().includes(termino) 
-  const coincideCategoria = producto.categoria?.toLowerCase().includes(termino) 
-  const coincideDescripcion = producto.descripcion?.toLowerCase().includes(termino)
+  const coincideNombre = normalizarTexto(producto.nombre).includes(termino) 
+  const coincideMarca = normalizarTexto(producto.marca).includes(termino) 
+  const coincideCategoria = normalizarTexto(producto.categoria).includes(termino) 
+  const coincideDescripcion = normalizarTexto(producto.descripcion).includes(termino)
 
   const estadoTexto = producto.disponible ? 'disponible disponibles' : 'no disponible agotado agotados' 
   const coincideDisponibilidad = 
