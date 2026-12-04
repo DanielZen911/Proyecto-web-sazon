@@ -1,6 +1,6 @@
 import { MARCAS_SEMILLA } from '../data/marcas'
 import { PRODUCTOS_SEMILLA } from '../data/productos'
-import { normalizarNFC, normalizarBusquedaNFD } from '../utils/stringNormalizer'
+import { normalizarNFC, normalizarBusquedaNFD } from '../utils/normalizarTexto'
 
 const STORAGE_KEY = 'sazon_g1_marcas_session'
 
