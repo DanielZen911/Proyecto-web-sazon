@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
@@ -11,6 +12,26 @@ function CatalogoPage() {
   const { productos, isLoading, error, isEmpty } = useCatalogo()
   // ===== G1-MAR · Marca · inicio =====
   const { marcas, cargandoMarcas, errorMarcas } = useMarcas()
+  const [marcaSeleccionada, setMarcaSeleccionada] = useState(null)
+
+  const marcaActual = marcas.find(
+    (m) => Number(m.idMarca) === Number(marcaSeleccionada)
+  )
+
+  const productosFiltrados =
+    marcaSeleccionada === null
+      ? productos
+      : productos.filter((p) => {
+          // Si el producto trae idMarca, se compara por id
+          if (p.idMarca !== undefined && p.idMarca !== null) {
+            return Number(p.idMarca) === Number(marcaSeleccionada)
+          }
+          // Si solo trae el nombre de la marca, se compara por nombre
+          return (
+            String(p.marca ?? '').toLowerCase() ===
+            String(marcaActual?.nombreMarca ?? '').toLowerCase()
+          )
+        })
   // ===== G1-MAR · Marca · fin =====
 
   return (
@@ -24,6 +45,8 @@ function CatalogoPage() {
       {/* ===== G1-MAR · Marca · inicio ===== */}
       <MarcaFiltro
         marcas={marcas}
+        marcaSeleccionada={marcaSeleccionada}
+        onSeleccionarMarca={setMarcaSeleccionada}
         cargando={cargandoMarcas}
         error={errorMarcas}
       />
@@ -47,9 +70,15 @@ function CatalogoPage() {
         </article>
       ) : null}
 
+      {!isLoading && !error && !isEmpty && productosFiltrados.length === 0 ? (
+        <article className={styles.statusCard}>
+          No hay productos para la marca seleccionada.
+        </article>
+      ) : null}
+
       {!isLoading && !error && !isEmpty ? (
         <div className={styles.vitrinaGrid}>
-          {productos.map((producto) => (
+          {productosFiltrados.map((producto) => (
             <ProductCard
               key={producto.id}
               nombre={producto.nombre}
@@ -60,11 +89,10 @@ function CatalogoPage() {
           ))}
         </div>
       ) : null}
-      
+
       <PresentacionesTabla />
     </section>
   )
 }
 
 export default CatalogoPage
-
