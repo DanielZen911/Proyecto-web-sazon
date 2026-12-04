@@ -4,12 +4,12 @@ import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
 
 function CatalogoPage() {
-  const { productos, isLoading, error, isEmpty } = useCatalogo()
-  const { terminoBusqueda } = useSearch()
-  const termino = terminoBusqueda.toLowerCase().trim()
+  const { productos=[], isLoading, error } = useCatalogo()
+  const { terminoBusqueda='' } = useSearch()
+  const termino = (terminoBusqueda || '').toLowerCase().trim()
 
 
-  const productosFiltrados = (productos|| []).filter((producto) => {
+  const productosFiltrados = (productos || []).filter((producto) => {
      if (!termino) return true
 
   const coincideNombre = producto.nombre?.toLowerCase().includes(termino) 
@@ -31,7 +31,7 @@ function CatalogoPage() {
   )
 })
 const sinResultadosDeBusqueda = Boolean(termino) && productosFiltrados.length === 0
-
+const catalogoVacio=!termino && (!productos || productos.length === 0)
   return (
     <section className={styles.module} aria-labelledby="catalogo-titulo">
       <header className={styles.header}>
@@ -53,20 +53,20 @@ const sinResultadosDeBusqueda = Boolean(termino) && productosFiltrados.length ==
           {error}
         </article>
       ) : null}
-
-      {isEmpty ? (
+      {!isLoading && !error && catalogoVacio ?(
         <article className={styles.statusCard}>
-          No hay productos disponibles en este momento.
+          No hay productos disponibles en este momento
         </article>
-      ) : null}
+      ): null}
+      
 
-      {!isLoading && !error && !isEmpty && sinResultadosDeBusqueda ? (
-        <article role="status">
+      {!isLoading && !error && sinResultadosDeBusqueda ? (
+        <article className={styles.statusCard}role="status">
            No se encontraron productos disponibles para "{terminoBusqueda}".
         </article>
         ) : null}
         
-      {!isLoading && !error && !isEmpty && sinResultadosDeBusqueda ? (
+      {!isLoading && !error && productosFiltrados.length > 0 ? (
         <div className={styles.vitrinaGrid}>
           {productosFiltrados.map((producto) => (
             <ProductCard
