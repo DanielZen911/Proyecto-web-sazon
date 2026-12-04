@@ -1,10 +1,23 @@
 import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
+// ===== G1-CAT · Categorías · inicio (imports) =====
+import CategoriaList from '@/features/catalogo/components/CategoriaList'
+import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
+// ===== G1-CAT · Categorías · fin (imports) =====
 import styles from './CatalogoPage.module.css'
 
 function CatalogoPage() {
   const { productos, isLoading, error, isEmpty } = useCatalogo()
+
+  // ===== G1-CAT · Categorías · inicio (estado) =====
+  const {
+    categorias,
+    isLoading: isLoadingCategorias,
+    error: errorCategorias,
+    isEmpty: isEmptyCategorias,
+  } = useCategorias()
+  // ===== G1-CAT · Categorías · fin (estado) =====
 
   return (
     <section className={styles.module} aria-labelledby="catalogo-titulo">
@@ -14,6 +27,15 @@ function CatalogoPage() {
           Explora el portafolio oficial por marca, categoría y disponibilidad.
         </p>
       </header>
+
+      {/* ===== G1-CAT · Categorías · inicio (vista) ===== */}
+      <CategoriaList
+        categorias={categorias}
+        isLoading={isLoadingCategorias}
+        error={errorCategorias}
+        isEmpty={isEmptyCategorias}
+      />
+      {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
 
       {isLoading ? (
         <article className={styles.statusCard} role="status">
@@ -46,7 +68,7 @@ function CatalogoPage() {
           ))}
         </div>
       ) : null}
-      
+
       <PresentacionesTabla />
     </section>
   )
