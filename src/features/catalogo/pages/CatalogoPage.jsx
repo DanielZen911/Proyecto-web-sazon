@@ -1,3 +1,4 @@
+import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 import styles from './CatalogoPage.module.css'
@@ -87,6 +88,8 @@ const catalogoVacio=!termino && (!productos || productos.length === 0)
           ))}
         </div>
       ) : null}
+      
+      <PresentacionesTabla />
     </section>
   )
 }
