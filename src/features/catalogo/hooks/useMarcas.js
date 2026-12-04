@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { marcaService } from '../services/marcaService'
+import { marcaService } from '../services/marcasService'
 
 export function useMarcas() {
   const [marcas, setMarcas] = useState([])
