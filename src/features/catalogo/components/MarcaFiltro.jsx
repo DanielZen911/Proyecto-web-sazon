@@ -1,4 +1,4 @@
-import styles from './MarcaFiltro.module.css'
+import styles from './MarcaFiltroModule.css'
 
 export default function MarcaFiltro({
   marcas = [],
