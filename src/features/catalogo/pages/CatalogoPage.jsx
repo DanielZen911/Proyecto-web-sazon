@@ -94,24 +94,26 @@ function CatalogoPage() {
         </p>
       </header>
 
-      {/* ===== G1-MAR · Marca · inicio (vista) ===== */}
-      <MarcaFiltro
-        marcas={marcas}
-        marcaSeleccionada={marcaSeleccionada}
-        onSeleccionarMarca={setMarcaSeleccionada}
-        cargando={cargandoMarcas}
-        error={errorMarcas}
-      />
-      {/* ===== G1-MAR · Marca · fin (vista) ===== */}
+      <div className={styles.filtrosSuperioresGrid}>
+        {/* ===== G1-MAR · Marca · inicio (vista) ===== */}
+        <MarcaFiltro
+          marcas={marcas}
+          marcaSeleccionada={marcaSeleccionada}
+          onSeleccionarMarca={setMarcaSeleccionada}
+          cargando={cargandoMarcas}
+          error={errorMarcas}
+        />
+        {/* ===== G1-MAR · Marca · fin (vista) ===== */}
 
-      {/* ===== G1-CAT · Categorías · inicio (vista) ===== */}
-      <CategoriaList
-        categorias={categorias}
-        isLoading={isLoadingCategorias}
-        error={errorCategorias}
-        isEmpty={isEmptyCategorias}
-      />
-      {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
+        {/* ===== G1-CAT · Categorías · inicio (vista) ===== */}
+        <CategoriaList
+          categorias={categorias}
+          isLoading={isLoadingCategorias}
+          error={errorCategorias}
+          isEmpty={isEmptyCategorias}
+        />
+        {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
+      </div>
 
       {isLoading ? (
         <article className={styles.statusCard} role="status">
