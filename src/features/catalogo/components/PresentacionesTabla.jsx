@@ -98,8 +98,8 @@ function PresentacionesTabla() {
                     <td className={`${styles.td} ${styles.monoValue}`}>
                       {item.cantidad}
                     </td>
-                    <td className={`${styles.td} ${styles.monoValue}`}>
-                      {item.unidadMedida}
+                    <td className={styles.td}>
+                    {item.unidadMedida}
                     </td>
                     <td className={styles.td}>
                       <span className={`${styles.statusBadge} ${badgeClass}`}>
