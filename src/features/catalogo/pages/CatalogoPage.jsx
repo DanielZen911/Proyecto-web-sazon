@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
 import ProductCard from '@/features/catalogo/components/ProductCard'
+// ===== G1-PRO · Crear Producto · inicio (imports) =====
+import ProductForm from '@/features/catalogo/components/ProductForm'
+// ===== G1-PRO · Crear Producto · fin (imports) =====
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 // ===== G1-CAT · Categorías · inicio (imports) =====
 import CategoriaList from '@/features/catalogo/components/CategoriaList'
@@ -10,10 +13,6 @@ import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
 import MarcaFiltro from '@/features/catalogo/components/MarcaFiltro'
 import { useMarcas } from '@/features/catalogo/hooks/useMarcas'
 // ===== G1-MAR · Marca · fin (imports) =====
-// ===== G1-PRE · Presentaciones · creación (HU 4.2) · inicio (imports) =====
-import PresentacionForm from '@/features/catalogo/components/PresentacionForm'
-import { usePresentaciones } from '@/features/catalogo/hooks/usePresentaciones'
-// ===== G1-PRE · Presentaciones · creación (HU 4.2) · fin (imports) =====
 import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
 
@@ -25,7 +24,9 @@ const normalizarTexto = (texto = '') =>
     .trim()
 
 function CatalogoPage() {
-  const { productos = [], isLoading, error } = useCatalogo()
+  // ===== G1-PRO · Crear Producto · inicio (estado) =====
+  const { productos = [], isLoading, error, agregarProducto } = useCatalogo()
+  // ===== G1-PRO · Crear Producto · fin (estado) =====
   const { terminoBusqueda = '' } = useSearch()
   const termino = normalizarTexto(terminoBusqueda)
 
@@ -59,16 +60,6 @@ function CatalogoPage() {
           )
         })
   // ===== G1-MAR · Marca · fin (estado) =====
-
-  // ===== G1-PRE · Presentaciones · creación (HU 4.2) · inicio (estado) =====
-  const {
-    presentaciones,
-    isLoading: isLoadingPresentaciones,
-    error: errorPresentaciones,
-    isEmpty: isEmptyPresentaciones,
-    registrarPresentacion,
-  } = usePresentaciones()
-  // ===== G1-PRE · Presentaciones · creación (HU 4.2) · fin (estado) =====
 
   const productosFiltrados = productosPorMarca.filter((producto) => {
     if (!termino) return true
@@ -107,6 +98,14 @@ function CatalogoPage() {
           Explora el portafolio oficial por marca, categoría y disponibilidad.
         </p>
       </header>
+
+      {/* ===== G1-PRO · Crear Producto · inicio (vista) ===== */}
+      <ProductForm
+        marcas={marcas}
+        categorias={categorias}
+        onCrearProducto={agregarProducto}
+      />
+      {/* ===== G1-PRO · Crear Producto · fin (vista) ===== */}
 
       <div className={styles.filtrosSuperioresGrid}>
         {/* ===== G1-MAR · Marca · inicio (vista) ===== */}
@@ -174,15 +173,7 @@ function CatalogoPage() {
         </div>
       ) : null}
 
-      {/* ===== G1-PRE · Presentaciones · creación (HU 4.2) · inicio (vista) ===== */}
-      <PresentacionesTabla
-        presentaciones={presentaciones}
-        isLoading={isLoadingPresentaciones}
-        error={errorPresentaciones}
-        isEmpty={isEmptyPresentaciones}
-      />
-      <PresentacionForm onCrearPresentacion={registrarPresentacion} />
-      {/* ===== G1-PRE · Presentaciones · creación (HU 4.2) · fin (vista) ===== */}
+      <PresentacionesTabla />
     </section>
   )
 }
