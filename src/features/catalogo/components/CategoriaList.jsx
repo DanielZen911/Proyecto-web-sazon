@@ -1,8 +1,10 @@
+import { useState } from 'react'
+import CategoriaForm from './CategoriaForm'
 import styles from './CategoriaList.module.css'
 
 /**
  * Listado semántico de categorías de productos del catálogo Nutresa
- * con estética unificada junto al bloque de marcas corporativas.
+ * con botón píldora integrado para desplegar el formulario de alta.
  *
  * @param {{
  *   categorias: Array<{
@@ -13,7 +15,13 @@ import styles from './CategoriaList.module.css'
  *   }>,
  *   isLoading?: boolean,
  *   error?: string | null,
- *   isEmpty?: boolean
+ *   isEmpty?: boolean,
+ *   onCrearCategoria?: (nuevaCategoria: {
+ *     idCategoria: number,
+ *     nombreCategoria: string
+ *   }) => Promise<object>,
+ *   siguienteId?: number,
+ *   isCreating?: boolean
  * }} props
  */
 function CategoriaList({
@@ -21,7 +29,12 @@ function CategoriaList({
   isLoading = false,
   error = null,
   isEmpty = false,
+  onCrearCategoria,
+  siguienteId = 7,
+  isCreating = false,
 }) {
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+
   return (
     <section
       className={styles.seccionCategorias}
@@ -41,30 +54,51 @@ function CategoriaList({
         </p>
       )}
 
-      {isEmpty && (
-        <p role="status">No hay categorías disponibles en este momento.</p>
-      )}
-
-      {!isLoading && !error && !isEmpty && (
+      {!isLoading && !error && (
         <ul className={styles.listaCategorias}>
-          {categorias.map((categoria) => {
-            const activa = categoria.activa !== false
-            return (
-              <li key={categoria.idCategoria}>
-                <article
-                  className={`catalogo-categoria-card ${styles.cardCategoria} ${
-                    !activa ? styles.cardCategoriaInactiva : ''
-                  }`}
-                  title={categoria.descripcion || categoria.nombreCategoria}
-                  aria-label={`Categoría ${categoria.nombreCategoria}`}
-                >
-                  {categoria.nombreCategoria}
-                </article>
-              </li>
-            )
-          })}
+          {!isEmpty &&
+            categorias.map((categoria) => {
+              const activa = categoria.activa !== false
+              return (
+                <li key={categoria.idCategoria}>
+                  <article
+                    className={`catalogo-categoria-card ${styles.cardCategoria} ${
+                      !activa ? styles.cardCategoriaInactiva : ''
+                    }`}
+                    title={categoria.descripcion || categoria.nombreCategoria}
+                    aria-label={`Categoría ${categoria.nombreCategoria}`}
+                  >
+                    {categoria.nombreCategoria}
+                  </article>
+                </li>
+              )
+            })}
+
+          {onCrearCategoria ? (
+            <li>
+              <button
+                type="button"
+                aria-expanded={mostrarFormulario}
+                className={`${styles.btnAgregarPill} ${
+                  mostrarFormulario ? styles.btnAgregarPillActivo : ''
+                }`}
+                onClick={() => setMostrarFormulario((prev) => !prev)}
+              >
+                {mostrarFormulario ? '× Cancelar' : '+ Agregar'}
+              </button>
+            </li>
+          ) : null}
         </ul>
       )}
+
+      {mostrarFormulario && onCrearCategoria ? (
+        <CategoriaForm
+          onCrearCategoria={onCrearCategoria}
+          siguienteId={siguienteId}
+          isCreating={isCreating}
+          onCancelar={() => setMostrarFormulario(false)}
+        />
+      ) : null}
     </section>
   )
 }

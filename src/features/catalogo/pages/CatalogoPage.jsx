@@ -3,7 +3,6 @@ import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTa
 import ProductCard from '@/features/catalogo/components/ProductCard'
 import { useCatalogo } from '@/features/catalogo/hooks/useCatalogo'
 // ===== G1-CAT · Categorías · inicio (imports) =====
-import CategoriaForm from '@/features/catalogo/components/CategoriaForm'
 import CategoriaList from '@/features/catalogo/components/CategoriaList'
 import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
 // ===== G1-CAT · Categorías · fin (imports) =====
@@ -120,17 +119,12 @@ function CatalogoPage() {
           isLoading={isLoadingCategorias}
           error={errorCategorias}
           isEmpty={isEmptyCategorias}
+          onCrearCategoria={crearCategoria}
+          siguienteId={siguienteIdCategoria}
+          isCreating={isCreatingCategoria}
         />
         {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
       </div>
-
-      {/* ===== G1-CAT · Categorías · inicio (formulario) ===== */}
-      <CategoriaForm
-        onCrearCategoria={crearCategoria}
-        siguienteId={siguienteIdCategoria}
-        isCreating={isCreatingCategoria}
-      />
-      {/* ===== G1-CAT · Categorías · fin (formulario) ===== */}
 
       {isLoading ? (
         <article className={styles.statusCard} role="status">

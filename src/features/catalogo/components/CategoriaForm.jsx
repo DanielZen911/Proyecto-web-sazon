@@ -3,26 +3,26 @@ import { normalizarTextoUTF8 } from '@/features/catalogo/utils/stringNormalizer'
 import styles from './CategoriaForm.module.css'
 
 /**
- * Formulario semántico para el registro de una nueva categoría de productos.
+ * Formulario semántico compacto para registrar una nueva categoría de productos.
  *
  * @param {{
  *   onCrearCategoria: (nuevaCategoria: {
  *     idCategoria: number,
- *     nombreCategoria: string,
- *     descripcion?: string
+ *     nombreCategoria: string
  *   }) => Promise<object>,
  *   siguienteId?: number,
- *   isCreating?: boolean
+ *   isCreating?: boolean,
+ *   onCancelar?: () => void
  * }} props
  */
 function CategoriaForm({
   onCrearCategoria,
   siguienteId = 7,
   isCreating = false,
+  onCancelar,
 }) {
   const [idCategoria, setIdCategoria] = useState(String(siguienteId))
   const [nombreCategoria, setNombreCategoria] = useState('')
-  const [descripcion, setDescripcion] = useState('')
   const [mensajeError, setMensajeError] = useState('')
   const [mensajeExito, setMensajeExito] = useState('')
 
@@ -37,7 +37,6 @@ function CategoriaForm({
 
     const idNumerico = Number(idCategoria)
     const nombreNormalizado = normalizarTextoUTF8(nombreCategoria)
-    const descripcionNormalizada = normalizarTextoUTF8(descripcion)
 
     if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
       setMensajeError('Ingresa un ID numérico entero mayor a 0.')
@@ -53,11 +52,9 @@ function CategoriaForm({
       const creada = await onCrearCategoria({
         idCategoria: idNumerico,
         nombreCategoria: nombreNormalizado,
-        descripcion: descripcionNormalizada,
       })
 
       setNombreCategoria('')
-      setDescripcion('')
       setMensajeExito(
         `Categoría "${creada.nombreCategoria}" registrada correctamente.`
       )
@@ -70,20 +67,20 @@ function CategoriaForm({
 
   return (
     <form
-      className={`catalogo-categoria-form ${styles.formCard}`}
+      className={`catalogo-categoria-form ${styles.formPanel}`}
       onSubmit={handleSubmit}
       noValidate
       aria-labelledby="catalogo-categoria-form-titulo"
     >
       <fieldset className={styles.fieldset} disabled={isCreating}>
         <legend id="catalogo-categoria-form-titulo" className={styles.legend}>
-          Registrar nueva categoría
+          Nueva categoría
         </legend>
 
         <div className={styles.fieldsGrid}>
           <div className={styles.fieldGroup}>
             <label htmlFor="categoria-id" className={styles.label}>
-              ID Categoría <span className={styles.requiredMark}>*</span>
+              ID <span className={styles.requiredMark}>*</span>
             </label>
             <input
               id="categoria-id"
@@ -113,21 +110,6 @@ function CategoriaForm({
               onChange={(e) => setNombreCategoria(e.target.value)}
             />
           </div>
-
-          <div className={styles.fieldGroup}>
-            <label htmlFor="categoria-descripcion" className={styles.label}>
-              Descripción (opcional)
-            </label>
-            <input
-              id="categoria-descripcion"
-              name="descripcion"
-              type="text"
-              placeholder="Breve detalle de la línea de productos"
-              className={styles.input}
-              value={descripcion}
-              onChange={(e) => setDescripcion(e.target.value)}
-            />
-          </div>
         </div>
 
         {mensajeError ? (
@@ -143,12 +125,22 @@ function CategoriaForm({
         ) : null}
 
         <div className={styles.actions}>
+          {onCancelar ? (
+            <button
+              type="button"
+              className={styles.cancelBtn}
+              onClick={onCancelar}
+              disabled={isCreating}
+            >
+              Cerrar
+            </button>
+          ) : null}
           <button
             type="submit"
             className={styles.submitBtn}
             disabled={isCreating}
           >
-            {isCreating ? 'Guardando...' : '+ Agregar categoría'}
+            {isCreating ? 'Guardando...' : 'Guardar categoría'}
           </button>
         </div>
       </fieldset>
