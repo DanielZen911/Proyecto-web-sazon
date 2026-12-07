@@ -1,6 +1,8 @@
 import axiosClient from '@/core/api/axiosClient'
 import { PRODUCTOS_SEMILLA } from '../data/productos'
 
+let productosLocales = [...PRODUCTOS_SEMILLA]
+
 const RECETAS_RELACIONADAS_FALLBACK = [
   {
     id: 'rec-101',
@@ -51,10 +53,10 @@ export const catalogoService = {
     try {
       const response = await axiosClient.get('/catalogo', { params })
       const data = response.data
-      return Array.isArray(data) && data.length > 0 ? data : PRODUCTOS_SEMILLA
+      return Array.isArray(data) && data.length > 0 ? data : [...productosLocales]
     } catch (error) {
-      console.warn('Usando semilla local de productos:', error.message)
-      return PRODUCTOS_SEMILLA
+      console.warn('Usando catálogo local de productos:', error.message)
+      return [...productosLocales]
     }
   },
 
@@ -65,10 +67,10 @@ export const catalogoService = {
         return response.data
       }
     } catch (error) {
-      console.warn(`Consultando producto ${id} desde semilla local:`, error.message)
+      console.warn(`Consultando producto ${id} desde catálogo local:`, error.message)
     }
 
-    const productoEncontrado = PRODUCTOS_SEMILLA.find(
+    const productoEncontrado = productosLocales.find(
       (producto) => String(producto.id) === String(id),
     )
 
@@ -77,6 +79,39 @@ export const catalogoService = {
     }
 
     return productoEncontrado
+  },
+
+  async crearProducto(nuevoProducto) {
+    const siguienteId =
+      productosLocales.reduce((maxId, item) => Math.max(maxId, Number(item.id) || 0), 0) + 1
+
+    const payload = {
+      id: siguienteId,
+      nombre: String(nuevoProducto.nombre || '').trim(),
+      idMarca: Number(nuevoProducto.idMarca),
+      marca: String(nuevoProducto.marca || '').trim(),
+      idCategoria: Number(nuevoProducto.idCategoria),
+      categoria: String(nuevoProducto.categoria || '').trim(),
+      presentacionGramos: Number(nuevoProducto.presentacionGramos),
+      descripcion: String(nuevoProducto.descripcion || '').trim(),
+      imagen:
+        String(nuevoProducto.imagen || '').trim() ||
+        'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80',
+      disponible: Boolean(nuevoProducto.disponible ?? true),
+    }
+
+    try {
+      const response = await axiosClient.post('/catalogo', payload)
+      if (response.data && response.data.id) {
+        productosLocales = [response.data, ...productosLocales]
+        return response.data
+      }
+    } catch (error) {
+      console.warn('Registrando producto en catálogo local:', error.message)
+    }
+
+    productosLocales = [payload, ...productosLocales]
+    return payload
   },
 
   async listarRecetasPorProducto(productoId) {
