@@ -133,3 +133,27 @@
   border-color: var(--color-danger);
   color: var(--color-danger);
 }
+
+/* ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio ===== */
+.rowEditing {
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+
+.editButton {
+  padding: var(--space-xs) var(--space-sm);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-green-night);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-header-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.editButton:hover {
+  background-color: var(--color-bg-secondary);
+  border-color: var(--color-primary);
+}
+/* ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin ===== */
