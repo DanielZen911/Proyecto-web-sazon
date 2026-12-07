@@ -70,6 +70,46 @@ export const productoServicio = {
     }
   },
 
+  async buscarCategoriaPorId(id) {
+    const idNumerico = Number(id)
+
+    if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
+      return null
+    }
+
+    try {
+      const response = await axiosClient.get(`/categorias/${idNumerico}`)
+      const item = response?.data
+
+      if (item && (item.idCategoria !== undefined || item.id !== undefined)) {
+        return {
+          idCategoria: Number(item.idCategoria ?? item.id),
+          nombreCategoria: normalizarTextoUTF8(
+            item.nombreCategoria ?? item.nombre ?? ''
+          ),
+          descripcion: normalizarTextoUTF8(item.descripcion ?? ''),
+          activa: typeof item.activa === 'boolean' ? item.activa : true,
+        }
+      }
+    } catch {
+      // Si la API remota no responde o retorna 404, se consulta el respaldo en sesión
+    }
+
+    const encontrada = categoriasSesion.find(
+      (cat) => Number(cat.idCategoria) === idNumerico
+    )
+
+    if (!encontrada) {
+      return null
+    }
+
+    return {
+      ...encontrada,
+      nombreCategoria: normalizarTextoUTF8(encontrada.nombreCategoria),
+      descripcion: normalizarTextoUTF8(encontrada.descripcion || ''),
+    }
+  },
+
   async crearCategoria(nuevaCategoria) {
     const idNumerico = Number(nuevaCategoria?.idCategoria)
     const nombreLimpio = normalizarTextoUTF8(nuevaCategoria?.nombreCategoria)
