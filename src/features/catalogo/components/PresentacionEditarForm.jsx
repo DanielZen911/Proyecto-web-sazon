@@ -137,6 +137,7 @@ function PresentacionEditarForm({
       await onGuardarPresentacion(
         idObjetivo,
         {
+          idPresentacion: registroBase?.idPresentacion ?? idObjetivo,
           producto: productoTrim,
           marca: marcaTrim,
           presentacion: presentacionTrim,

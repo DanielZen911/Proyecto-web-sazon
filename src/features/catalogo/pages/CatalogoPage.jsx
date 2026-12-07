@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import PresentacionesTabla from '@/features/catalogo/components/PresentacionesTabla'
-// ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio (imports) =====
+// ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · inicio (imports) =====
+import PresentacionForm from '@/features/catalogo/components/PresentacionForm'
 import PresentacionEditarForm from '@/features/catalogo/components/PresentacionEditarForm'
 import { usePresentaciones } from '@/features/catalogo/hooks/usePresentaciones'
-// ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin (imports) =====
+// ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (imports) =====
 import ProductCard from '@/features/catalogo/components/ProductCard'
 // ===== G1-PRO · Crear Producto · inicio (imports) =====
 import ProductForm from '@/features/catalogo/components/ProductForm'
@@ -65,17 +66,18 @@ function CatalogoPage() {
         })
   // ===== G1-MAR · Marca · fin (estado) =====
 
-  // ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio (estado) =====
+  // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · inicio (estado) =====
   const {
     presentaciones: listaPresentaciones,
     isLoading: isLoadingPresentaciones,
     error: errorPresentaciones,
     isEmpty: isEmptyPresentaciones,
+    registrarPresentacion,
     cargarPresentacionParaEdicion,
     editarPresentacion,
   } = usePresentaciones()
   const [presentacionEnEdicion, setPresentacionEnEdicion] = useState(null)
-  // ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin (estado) =====
+  // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (estado) =====
 
   const productosFiltrados = productosPorMarca.filter((producto) => {
     if (!termino) return true
@@ -189,13 +191,16 @@ function CatalogoPage() {
         </div>
       ) : null}
 
-      {/* ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio (vista) ===== */}
+      {/* ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · inicio (vista) ===== */}
+      <PresentacionForm onCrearPresentacion={registrarPresentacion} />
+
       <PresentacionEditarForm
         presentacionSeleccionada={presentacionEnEdicion}
         onCargarPresentacion={cargarPresentacionParaEdicion}
         onGuardarPresentacion={editarPresentacion}
         onCancelar={() => setPresentacionEnEdicion(null)}
       />
+
       <PresentacionesTabla
         presentaciones={listaPresentaciones}
         isLoading={isLoadingPresentaciones}
@@ -204,7 +209,7 @@ function CatalogoPage() {
         onEditarPresentacion={(item) => setPresentacionEnEdicion(item)}
         presentacionEditandoId={presentacionEnEdicion?.id ?? null}
       />
-      {/* ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin (vista) ===== */}
+      {/* ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (vista) ===== */}
     </section>
   )
 }
