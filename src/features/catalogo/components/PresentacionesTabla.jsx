@@ -1,8 +1,18 @@
 import { usePresentaciones } from '../hooks/usePresentaciones'
 import styles from './PresentacionesTabla.module.css'
 
-function PresentacionesTabla() {
-  const { presentaciones, isLoading, error, isEmpty } = usePresentaciones()
+function PresentacionesTabla({
+  presentaciones: presentacionesProp,
+  isLoading: isLoadingProp,
+  error: errorProp,
+  isEmpty: isEmptyProp,
+}) {
+  const hookData = usePresentaciones()
+
+  const presentaciones = presentacionesProp ?? hookData.presentaciones
+  const isLoading = isLoadingProp ?? hookData.isLoading
+  const error = errorProp ?? hookData.error
+  const isEmpty = isEmptyProp ?? hookData.isEmpty
 
   return (
     <section
@@ -99,7 +109,7 @@ function PresentacionesTabla() {
                       {item.cantidad}
                     </td>
                     <td className={styles.td}>
-                    {item.unidadMedida}
+                      {item.unidadMedida}
                     </td>
                     <td className={styles.td}>
                       <span className={`${styles.statusBadge} ${badgeClass}`}>

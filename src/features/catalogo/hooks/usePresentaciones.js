@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { productoServicio } from '../services/productoServicio'
 
 export function usePresentaciones() {
@@ -6,35 +6,33 @@ export function usePresentaciones() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  useEffect(() => {
-    let isMounted = true
-
-    const cargarPresentaciones = async () => {
-      try {
-        setIsLoading(true)
-        setError(null)
-        const data = await productoServicio.listarPresentaciones()
-        if (isMounted) {
-          setPresentaciones(Array.isArray(data) ? data : [])
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(
-            err?.message ||
-              'No fue posible cargar las presentaciones comerciales.'
-          )
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-      }
+  const cargarPresentaciones = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      setError(null)
+      const data = await productoServicio.listarPresentaciones()
+      setPresentaciones(Array.isArray(data) ? data : [])
+    } catch (err) {
+      setError(
+        err?.message ||
+          'No fue posible cargar las presentaciones comerciales.'
+      )
+    } finally {
+      setIsLoading(false)
     }
+  }, [])
 
+  useEffect(() => {
     cargarPresentaciones()
+  }, [cargarPresentaciones])
 
-    return () => {
-      isMounted = false
+  const registrarPresentacion = useCallback(async (datosPresentacion) => {
+    try {
+      const creada = await productoServicio.crearPresentacion(datosPresentacion)
+      setPresentaciones((prev) => [creada, ...prev])
+      return creada
+    } catch (err) {
+      throw err
     }
   }, [])
 
@@ -43,5 +41,7 @@ export function usePresentaciones() {
     isLoading,
     error,
     isEmpty: !isLoading && !error && presentaciones.length === 0,
+    registrarPresentacion,
+    recargarPresentaciones: cargarPresentaciones,
   }
 }
