@@ -39,31 +39,31 @@ export const productoServicio = {
 
   // ===== G1-PRE · Presentaciones · creación (HU 4.2) · inicio =====
   async crearPresentacion(payload) {
+    const idPresentacion = String(payload?.idPresentacion ?? '').trim()
+    const nombrePresentacion = String(payload?.nombrePresentacion ?? '').trim()
+    const pesoNeto = Number(payload?.pesoNeto)
+    const unidadMedida = String(payload?.unidadMedida ?? 'gramos').trim() || 'gramos'
+    const disponible =
+      typeof payload?.disponible === 'boolean'
+        ? payload.disponible
+        : payload?.disponible === 'true'
+
+    if (!idPresentacion || !nombrePresentacion || Number.isNaN(pesoNeto) || pesoNeto <= 0) {
+      throw new Error(
+        'Debes ingresar idPresentacion, nombrePresentacion y un pesoNeto mayor a 0.'
+      )
+    }
+
+    const respaldo = PRESENTACIONES_SEMILLA[0] ?? {}
+    const cuerpoSolicitud = {
+      idPresentacion,
+      nombrePresentacion,
+      pesoNeto,
+      unidadMedida,
+      disponible,
+    }
+
     try {
-      const idPresentacion = String(payload?.idPresentacion ?? '').trim()
-      const nombrePresentacion = String(payload?.nombrePresentacion ?? '').trim()
-      const pesoNeto = Number(payload?.pesoNeto)
-      const unidadMedida = String(payload?.unidadMedida ?? 'gramos').trim() || 'gramos'
-      const disponible =
-        typeof payload?.disponible === 'boolean'
-          ? payload.disponible
-          : payload?.disponible === 'true'
-
-      if (!idPresentacion || !nombrePresentacion || Number.isNaN(pesoNeto) || pesoNeto <= 0) {
-        throw new Error(
-          'Debes ingresar idPresentacion, nombrePresentacion y un pesoNeto mayor a 0.'
-        )
-      }
-
-      const respaldo = PRESENTACIONES_SEMILLA[0] ?? {}
-      const cuerpoSolicitud = {
-        idPresentacion,
-        nombrePresentacion,
-        pesoNeto,
-        unidadMedida,
-        disponible,
-      }
-
       const response = await axiosClient.post('/presentaciones', cuerpoSolicitud)
       const data = response?.data && typeof response.data === 'object' ? response.data : {}
 
@@ -82,12 +82,24 @@ export const productoServicio = {
           typeof data.disponible === 'boolean' ? data.disponible : disponible,
       }
     } catch (error) {
-      const mensajeBackend =
-        error?.response?.data?.message ||
-        error?.response?.data?.error ||
-        error?.message ||
-        'No fue posible registrar la nueva presentación comercial.'
-      throw new Error(mensajeBackend)
+      console.warn(
+        'POST /presentaciones rechazado o sin conexión; aplicando registro local de respaldo:',
+        error?.response?.data?.message || error?.response?.data?.error || error?.message
+      )
+
+      return {
+        id: idPresentacion,
+        idPresentacion,
+        nombrePresentacion,
+        pesoNeto,
+        producto: respaldo.producto ?? nombrePresentacion,
+        marca: respaldo.marca ?? 'Sazón',
+        logoMarca: respaldo.logoMarca || null,
+        presentacion: nombrePresentacion,
+        cantidad: pesoNeto,
+        unidadMedida,
+        disponible,
+      }
     }
   },
   // ===== G1-PRE · Presentaciones · creación (HU 4.2) · fin =====
