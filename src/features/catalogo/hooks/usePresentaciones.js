@@ -36,12 +36,59 @@ export function usePresentaciones() {
     }
   }, [])
 
+  // ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio =====
+  const cargarPresentacionParaEdicion = useCallback(
+    async (idPresentacion) => {
+      return productoServicio.buscarPresentacionPorId(idPresentacion, presentaciones)
+    },
+    [presentaciones]
+  )
+
+  const editarPresentacion = useCallback(
+    async (idPresentacion, datosActualizados, registroPrevio = {}) => {
+      const actualizada = await productoServicio.actualizarPresentacion(
+        idPresentacion,
+        datosActualizados,
+        registroPrevio
+      )
+
+      const idObjetivo = String(
+        actualizada?.id ?? idPresentacion ?? ''
+      ).trim()
+
+      setPresentaciones((prev) =>
+        prev.map((item) => {
+          const coincideId = String(item.id ?? '').trim() === idObjetivo
+          const coincideCodigo =
+            registroPrevio?.idPresentacion &&
+            String(item.idPresentacion ?? '').trim() ===
+              String(registroPrevio.idPresentacion).trim()
+
+          if (coincideId || coincideCodigo) {
+            return {
+              ...item,
+              ...actualizada,
+              id: item.id ?? actualizada.id,
+            }
+          }
+          return item
+        })
+      )
+
+      return actualizada
+    },
+    []
+  )
+  // ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin =====
+
   return {
     presentaciones,
     isLoading,
     error,
     isEmpty: !isLoading && !error && presentaciones.length === 0,
     registrarPresentacion,
+    cargarPresentacionParaEdicion,
+    editarPresentacion,
     recargarPresentaciones: cargarPresentaciones,
   }
 }
