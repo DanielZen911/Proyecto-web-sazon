@@ -13,6 +13,17 @@
   font-size: var(--text-sm);
 }
 
+.filtrosSuperioresGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  align-items: stretch;
+}
+
+.filtrosSuperioresGrid > section {
+  margin-bottom: 0;
+}
+
 .vitrinaGrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -44,6 +55,10 @@
 }
 
 @media (min-width: 1024px) {
+  .filtrosSuperioresGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .vitrinaGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

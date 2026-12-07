@@ -1,126 +1,64 @@
-.section {
-  display: grid;
-  gap: var(--space-md);
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.title {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  color: var(--color-green-night);
-}
-
-.subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-md);
-}
-
-.item {
-  display: flex;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  width: 100%;
+.seccionCategorias {
   background-color: var(--color-surface);
   border: 1px solid var(--color-bg-secondary);
-  border-top: 4px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  padding: var(--space-md);
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast),
-    border-color var(--transition-fast);
+  border-radius: 12px;
+  padding: 1.25rem;
+  height: 100%;
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-primary-light);
-}
-
-.cardTop {
+.encabezado {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-sm);
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
-.badgeCodigo {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 600;
+.titulo {
+  color: var(--color-green-night);
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.listaCategorias {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.cardCategoria {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-main);
   color: var(--color-primary);
-  background-color: var(--color-bg-secondary);
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-full);
-}
-
-.badgeEstado {
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-green-night);
-  background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: var(--radius-full);
-}
-
-.badgeInactiva {
-  color: var(--color-danger);
-  background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
-}
-
-.cardTitle {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  color: var(--color-green-night);
-}
-
-.cardDescription {
-  font-size: var(--text-sm);
-  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: 600;
   line-height: 1.5;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.statusCard {
-  background-color: var(--color-surface);
-  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 45%, transparent);
-  border-radius: var(--radius-md);
-  padding: var(--space-lg);
+.cardCategoria:hover {
+  background-color: var(--color-primary-light);
+  color: var(--color-surface);
+}
+
+.cardCategoriaInactiva {
+  border-color: var(--color-text-muted);
   color: var(--color-text-muted);
-  text-align: center;
-  font-size: var(--text-sm);
+  opacity: 0.75;
 }
 
-.statusError {
-  border-color: var(--color-danger);
+.alertaError {
   color: var(--color-danger);
-}
-
-@media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  font-weight: 600;
+  margin: 0.5rem 0;
 }

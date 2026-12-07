@@ -1,7 +1,8 @@
 import styles from './CategoriaList.module.css'
 
 /**
- * Listado semántico de categorías de productos del catálogo Nutresa.
+ * Listado semántico de categorías de productos del catálogo Nutresa
+ * con estética unificada junto al bloque de marcas corporativas.
  *
  * @param {{
  *   categorias: Array<{
@@ -23,78 +24,47 @@ function CategoriaList({
 }) {
   return (
     <section
-      className={styles.section}
+      className={styles.seccionCategorias}
       aria-labelledby="catalogo-categorias-titulo"
     >
-      <header className={styles.header}>
-        <h2 id="catalogo-categorias-titulo" className={styles.title}>
+      <div className={styles.encabezado}>
+        <h2 id="catalogo-categorias-titulo" className={styles.titulo}>
           Categorías de Productos
         </h2>
-        <p className={styles.subtitle}>
-          Explora las líneas del portafolio corporativo de Grupo Nutresa.
-        </p>
-      </header>
+      </div>
 
-      {isLoading ? (
-        <article className={styles.statusCard} role="status">
-          Cargando categorías del catálogo...
-        </article>
-      ) : null}
+      {isLoading && <p role="status">Cargando categorías corporativas...</p>}
 
-      {error ? (
-        <article
-          className={`${styles.statusCard} ${styles.statusError}`}
-          role="alert"
-        >
+      {error && (
+        <p className={styles.alertaError} role="alert">
           {error}
-        </article>
-      ) : null}
+        </p>
+      )}
 
-      {isEmpty ? (
-        <article className={styles.statusCard}>
-          No hay categorías registradas en este momento.
-        </article>
-      ) : null}
+      {isEmpty && (
+        <p role="status">No hay categorías disponibles en este momento.</p>
+      )}
 
-      {!isLoading && !error && !isEmpty ? (
-        <ul className={styles.grid}>
+      {!isLoading && !error && !isEmpty && (
+        <ul className={styles.listaCategorias}>
           {categorias.map((categoria) => {
-            const estaActiva = categoria.activa !== false
-
+            const activa = categoria.activa !== false
             return (
-              <li key={categoria.idCategoria} className={styles.item}>
+              <li key={categoria.idCategoria}>
                 <article
-                  className={`${styles.card} catalogo-categoria-card`}
+                  className={`catalogo-categoria-card ${styles.cardCategoria} ${
+                    !activa ? styles.cardCategoriaInactiva : ''
+                  }`}
+                  title={categoria.descripcion || categoria.nombreCategoria}
                   aria-label={`Categoría ${categoria.nombreCategoria}`}
                 >
-                  <div className={styles.cardTop}>
-                    <span className={styles.badgeCodigo}>
-                      #{String(categoria.idCategoria).padStart(2, '0')}
-                    </span>
-                    <span
-                      className={`${styles.badgeEstado} ${
-                        !estaActiva ? styles.badgeInactiva : ''
-                      }`}
-                    >
-                      {estaActiva ? 'Activa' : 'Inactiva'}
-                    </span>
-                  </div>
-
-                  <h3 className={styles.cardTitle}>
-                    {categoria.nombreCategoria}
-                  </h3>
-
-                  {categoria.descripcion ? (
-                    <p className={styles.cardDescription}>
-                      {categoria.descripcion}
-                    </p>
-                  ) : null}
+                  {categoria.nombreCategoria}
                 </article>
               </li>
             )
           })}
         </ul>
-      ) : null}
+      )}
     </section>
   )
 }
