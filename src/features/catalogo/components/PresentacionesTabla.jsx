@@ -6,6 +6,10 @@ function PresentacionesTabla({
   isLoading: isLoadingProp,
   error: errorProp,
   isEmpty: isEmptyProp,
+  // ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio =====
+  onEditarPresentacion,
+  presentacionEditandoId = null,
+  // ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin =====
 }) {
   const hookData = usePresentaciones()
 
@@ -13,6 +17,7 @@ function PresentacionesTabla({
   const isLoading = isLoadingProp ?? hookData.isLoading
   const error = errorProp ?? hookData.error
   const isEmpty = isEmptyProp ?? hookData.isEmpty
+  const mostrarAcciones = typeof onEditarPresentacion === 'function'
 
   return (
     <section
@@ -77,6 +82,13 @@ function PresentacionesTabla({
                 <th scope="col" className={styles.th}>
                   Disponibilidad
                 </th>
+                {/* ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio ===== */}
+                {mostrarAcciones ? (
+                  <th scope="col" className={styles.th}>
+                    Acciones
+                  </th>
+                ) : null}
+                {/* ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin ===== */}
               </tr>
             </thead>
             <tbody>
@@ -85,9 +97,15 @@ function PresentacionesTabla({
                 const badgeClass = item.disponible
                   ? styles.badgeAvailable
                   : styles.badgeUnavailable
+                const estaEditando =
+                  presentacionEditandoId !== null &&
+                  String(presentacionEditandoId) === String(item.id)
 
                 return (
-                  <tr key={item.id} className={styles.row}>
+                  <tr
+                    key={item.id}
+                    className={`${styles.row} ${estaEditando ? styles.rowEditing : ''}`}
+                  >
                     <td className={`${styles.td} ${styles.productCell}`}>
                       {item.producto}
                     </td>
@@ -116,6 +134,19 @@ function PresentacionesTabla({
                         {estadoTexto}
                       </span>
                     </td>
+                    {/* ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio ===== */}
+                    {mostrarAcciones ? (
+                      <td className={styles.td}>
+                        <button
+                          type="button"
+                          onClick={() => onEditarPresentacion(item)}
+                          className={styles.editButton}
+                        >
+                          {estaEditando ? 'Editando' : 'Editar'}
+                        </button>
+                      </td>
+                    ) : null}
+                    {/* ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin ===== */}
                   </tr>
                 )
               })}
