@@ -2,7 +2,12 @@ import axiosClient from '@/core/api/axiosClient'
 import { PRESENTACIONES_SEMILLA } from '../data/presentaciones'
 // ===== G1-CAT · Categorías · inicio (imports) =====
 import { CATEGORIAS_SEMILLA } from '../data/categorias'
-import { normalizarListadoCategorias } from '../utils/stringNormalizer'
+import {
+  normalizarListadoCategorias,
+  normalizarTextoUTF8,
+} from '../utils/stringNormalizer'
+
+let categoriasSesion = normalizarListadoCategorias(CATEGORIAS_SEMILLA)
 // ===== G1-CAT · Categorías · fin (imports) =====
 
 export const productoServicio = {
@@ -121,13 +126,73 @@ export const productoServicio = {
           }
         })
 
-        return normalizarListadoCategorias(categoriasMapeadas)
+        categoriasSesion = normalizarListadoCategorias(categoriasMapeadas)
+        return [...categoriasSesion]
       }
 
-      return normalizarListadoCategorias(CATEGORIAS_SEMILLA)
+      return [...categoriasSesion]
     } catch (error) {
       console.warn('Usando semilla local de categorías:', error.message)
-      return normalizarListadoCategorias(CATEGORIAS_SEMILLA)
+      return [...categoriasSesion]
+    }
+  },
+
+  async crearCategoria(nuevaCategoria) {
+    const idNumerico = Number(nuevaCategoria?.idCategoria)
+    const nombreLimpio = normalizarTextoUTF8(nuevaCategoria?.nombreCategoria)
+    const descripcionLimpia = normalizarTextoUTF8(nuevaCategoria?.descripcion || '')
+
+    if (!Number.isInteger(idNumerico) || idNumerico <= 0) {
+      throw new Error('El identificador de la categoría (idCategoria) debe ser un número entero positivo.')
+    }
+
+    if (!nombreLimpio) {
+      throw new Error('El nombre de la categoría (nombreCategoria) es obligatorio.')
+    }
+
+    const existeId = categoriasSesion.some(
+      (cat) => Number(cat.idCategoria) === idNumerico
+    )
+    if (existeId) {
+      throw new Error(`Ya existe una categoría registrada con el ID ${idNumerico}.`)
+    }
+
+    const existeNombre = categoriasSesion.some(
+      (cat) =>
+        normalizarTextoUTF8(cat.nombreCategoria).toLowerCase() ===
+        nombreLimpio.toLowerCase()
+    )
+    if (existeNombre) {
+      throw new Error(`La categoría "${nombreLimpio}" ya se encuentra registrada.`)
+    }
+
+    const registroNormalizado = {
+      idCategoria: idNumerico,
+      nombreCategoria: nombreLimpio,
+      descripcion:
+        descripcionLimpia ||
+        `Línea corporativa de productos en la categoría ${nombreLimpio}.`,
+      activa: true,
+    }
+
+    try {
+      const response = await axiosClient.post('/categorias', registroNormalizado)
+      const creada = response?.data?.idCategoria
+        ? {
+            ...registroNormalizado,
+            ...response.data,
+            nombreCategoria: normalizarTextoUTF8(
+              response.data.nombreCategoria ?? registroNormalizado.nombreCategoria
+            ),
+          }
+        : registroNormalizado
+
+      categoriasSesion = [...categoriasSesion, creada]
+      return creada
+    } catch (error) {
+      console.warn('Persistiendo nueva categoría en sesión local:', error.message)
+      categoriasSesion = [...categoriasSesion, registroNormalizado]
+      return registroNormalizado
     }
   },
   // ===== G1-CAT · Categorías · fin =====

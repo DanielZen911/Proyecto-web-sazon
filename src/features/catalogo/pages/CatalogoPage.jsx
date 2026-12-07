@@ -34,9 +34,17 @@ function CatalogoPage() {
   const {
     categorias,
     isLoading: isLoadingCategorias,
+    isCreating: isCreatingCategoria,
     error: errorCategorias,
     isEmpty: isEmptyCategorias,
+    crearCategoria,
   } = useCategorias()
+
+  const siguienteIdCategoria =
+    categorias.reduce(
+      (maxId, cat) => Math.max(maxId, Number(cat.idCategoria) || 0),
+      0
+    ) + 1
   // ===== G1-CAT · Categorías · fin (estado) =====
 
   // ===== G1-MAR · Marca · inicio (estado) =====
@@ -124,6 +132,9 @@ function CatalogoPage() {
           isLoading={isLoadingCategorias}
           error={errorCategorias}
           isEmpty={isEmptyCategorias}
+          onCrearCategoria={crearCategoria}
+          siguienteId={siguienteIdCategoria}
+          isCreating={isCreatingCategoria}
         />
         {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
       </div>
