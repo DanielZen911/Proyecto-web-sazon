@@ -11,6 +11,7 @@ const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const PerfilPage = lazy(() => import('@/features/auth/pages/PerfilPage'))
 
 const CatalogoPage = lazy(() => import('@/features/catalogo/pages/CatalogoPage'))
+const ProductoDetallePage = lazy(() => import('@/features/catalogo/pages/ProductoDetallePage'))
 const RecetarioPage = lazy(() => import('@/features/recetario/pages/RecetarioPage'))
 const DespensaPage = lazy(() => import('@/features/despensa/pages/DespensaPage'))
 const NutricionPage = lazy(() => import('@/features/nutricion/pages/NutricionPage'))
@@ -30,6 +31,7 @@ function AppRouter() {
 
           <Route element={<AdaptiveLayout />}>
             <Route path="/catalogo" element={<CatalogoPage />} />
+            <Route path="/catalogo/:id" element={<ProductoDetallePage />} />
             <Route path="/recetario" element={<RecetarioPage />} />
           </Route>
 

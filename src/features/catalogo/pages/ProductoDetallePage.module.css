@@ -1,0 +1,31 @@
+.pageContainer {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.statusCard {
+  background-color: var(--color-surface);
+  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.statusError {
+  display: grid;
+  gap: var(--space-md);
+  justify-items: center;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.retryLink {
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
