@@ -26,13 +26,19 @@ function CatalogoPage() {
   const termino = normalizarTexto(terminoBusqueda)
 
   // ===== G1-CAT · Categorías · inicio (estado) =====
-  const {
+const {
     categorias,
     isLoading: isLoadingCategorias,
     isCreating: isCreatingCategoria,
     error: errorCategorias,
     isEmpty: isEmptyCategorias,
+    categoriaSeleccionadaId,
+    categoriaDetalle,
+    isLoadingDetalle: isLoadingDetalleCategoria,
+    errorDetalle: errorDetalleCategoria,
     crearCategoria,
+    consultarCategoriaPorId,
+    limpiarDetalle: limpiarDetalleCategoria,
   } = useCategorias()
 
   const siguienteIdCategoria =
@@ -122,6 +128,12 @@ function CatalogoPage() {
           onCrearCategoria={crearCategoria}
           siguienteId={siguienteIdCategoria}
           isCreating={isCreatingCategoria}
+          categoriaSeleccionadaId={categoriaSeleccionadaId}
+          categoriaDetalle={categoriaDetalle}
+          isLoadingDetalle={isLoadingDetalleCategoria}
+          errorDetalle={errorDetalleCategoria}
+          onSeleccionarCategoria={consultarCategoriaPorId}
+          onCerrarDetalle={limpiarDetalleCategoria}
         />
         {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
       </div>
