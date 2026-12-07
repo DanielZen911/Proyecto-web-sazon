@@ -1,8 +1,11 @@
+import { useState } from 'react'
+import CategoriaDetalle from './CategoriaDetalle'
+import CategoriaForm from './CategoriaForm'
 import styles from './CategoriaList.module.css'
 
 /**
- * Listado semántico de categorías de productos del catálogo Nutresa
- * con estética unificada junto al bloque de marcas corporativas.
+ * Listado semántico e interactivo de categorías de productos del catálogo Nutresa.
+ * Permite consultar el detalle técnico por ID y desplegar el formulario de creación.
  *
  * @param {{
  *   categorias: Array<{
@@ -13,7 +16,19 @@ import styles from './CategoriaList.module.css'
  *   }>,
  *   isLoading?: boolean,
  *   error?: string | null,
- *   isEmpty?: boolean
+ *   isEmpty?: boolean,
+ *   onCrearCategoria?: (nuevaCategoria: {
+ *     idCategoria: number,
+ *     nombreCategoria: string
+ *   }) => Promise<object>,
+ *   siguienteId?: number,
+ *   isCreating?: boolean,
+ *   categoriaSeleccionadaId?: number | null,
+ *   categoriaDetalle?: object | null,
+ *   isLoadingDetalle?: boolean,
+ *   errorDetalle?: string | null,
+ *   onSeleccionarCategoria?: (id: number) => Promise<object | null>,
+ *   onCerrarDetalle?: () => void
  * }} props
  */
 function CategoriaList({
@@ -21,7 +36,18 @@ function CategoriaList({
   isLoading = false,
   error = null,
   isEmpty = false,
+  onCrearCategoria,
+  siguienteId = 7,
+  isCreating = false,
+  categoriaSeleccionadaId = null,
+  categoriaDetalle = null,
+  isLoadingDetalle = false,
+  errorDetalle = null,
+  onSeleccionarCategoria,
+  onCerrarDetalle,
 }) {
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
+
   return (
     <section
       className={styles.seccionCategorias}
@@ -41,30 +67,66 @@ function CategoriaList({
         </p>
       )}
 
-      {isEmpty && (
-        <p role="status">No hay categorías disponibles en este momento.</p>
-      )}
-
-      {!isLoading && !error && !isEmpty && (
+      {!isLoading && !error && (
         <ul className={styles.listaCategorias}>
-          {categorias.map((categoria) => {
-            const activa = categoria.activa !== false
-            return (
-              <li key={categoria.idCategoria}>
-                <article
-                  className={`catalogo-categoria-card ${styles.cardCategoria} ${
-                    !activa ? styles.cardCategoriaInactiva : ''
-                  }`}
-                  title={categoria.descripcion || categoria.nombreCategoria}
-                  aria-label={`Categoría ${categoria.nombreCategoria}`}
-                >
-                  {categoria.nombreCategoria}
-                </article>
-              </li>
-            )
-          })}
+          {!isEmpty &&
+            categorias.map((categoria) => {
+              const activa = categoria.activa !== false
+              const seleccionada =
+                categoriaSeleccionadaId !== null &&
+                Number(categoriaSeleccionadaId) === Number(categoria.idCategoria)
+
+              return (
+                <li key={categoria.idCategoria}>
+                  <button
+                    type="button"
+                    aria-pressed={seleccionada}
+                    className={`catalogo-categoria-card ${styles.cardCategoria} ${
+                      seleccionada ? styles.cardCategoriaActiva : ''
+                    } ${!activa ? styles.cardCategoriaInactiva : ''}`}
+                    title={`Consultar detalle de ${categoria.nombreCategoria}`}
+                    onClick={() =>
+                      onSeleccionarCategoria?.(categoria.idCategoria)
+                    }
+                  >
+                    {categoria.nombreCategoria}
+                  </button>
+                </li>
+              )
+            })}
+
+          {onCrearCategoria ? (
+            <li>
+              <button
+                type="button"
+                aria-expanded={mostrarFormulario}
+                className={`${styles.btnAgregarPill} ${
+                  mostrarFormulario ? styles.btnAgregarPillActivo : ''
+                }`}
+                onClick={() => setMostrarFormulario((prev) => !prev)}
+              >
+                {mostrarFormulario ? '× Cancelar' : '+ Agregar'}
+              </button>
+            </li>
+          ) : null}
         </ul>
       )}
+
+      <CategoriaDetalle
+        categoria={categoriaDetalle}
+        isLoading={isLoadingDetalle}
+        error={errorDetalle}
+        onCerrar={onCerrarDetalle}
+      />
+
+      {mostrarFormulario && onCrearCategoria ? (
+        <CategoriaForm
+          onCrearCategoria={onCrearCategoria}
+          siguienteId={siguienteId}
+          isCreating={isCreating}
+          onCancelar={() => setMostrarFormulario(false)}
+        />
+      ) : null}
     </section>
   )
 }

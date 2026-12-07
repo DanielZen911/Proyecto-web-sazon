@@ -39,9 +39,29 @@ function CatalogoPage() {
   const {
     categorias,
     isLoading: isLoadingCategorias,
+    isCreating: isCreatingCategoria,
     error: errorCategorias,
     isEmpty: isEmptyCategorias,
+    categoriaSeleccionadaId,
+    categoriaDetalle,
+    isLoadingDetalle: isLoadingDetalleCategoria,
+    errorDetalle: errorDetalleCategoria,
+    crearCategoria,
+    consultarCategoriaPorId,
+    limpiarDetalle: limpiarDetalleCategoria,
   } = useCategorias()
+
+  const siguienteIdCategoria =
+    categorias.reduce(
+      (maxId, cat) => Math.max(maxId, Number(cat.idCategoria) || 0),
+      0
+    ) + 1
+
+  const categoriaActual =
+    categoriaDetalle ||
+    (categorias || []).find(
+      (c) => Number(c.idCategoria) === Number(categoriaSeleccionadaId)
+    )
   // ===== G1-CAT · Categorías · fin (estado) =====
 
   // ===== G1-MAR · Marca · inicio (estado) =====
@@ -79,7 +99,33 @@ function CatalogoPage() {
   const [presentacionEnEdicion, setPresentacionEnEdicion] = useState(null)
   // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · fin (estado) =====
 
-  const productosFiltrados = productosPorMarca.filter((producto) => {
+  // ===== G1-CAT · Categorías · inicio (filtro) =====
+  const productosPorCategoria =
+    categoriaSeleccionadaId === null
+      ? productosPorMarca
+      : productosPorMarca.filter((p) => {
+          const coincidePorId =
+            p.idCategoria !== undefined &&
+            p.idCategoria !== null &&
+            Number(p.idCategoria) === Number(categoriaSeleccionadaId)
+
+          const nombreCategoriaProducto = normalizarTexto(
+            p.categoria ?? p.nombreCategoria ?? ''
+          )
+          const nombreCategoriaSeleccionada = normalizarTexto(
+            categoriaActual?.nombreCategoria ?? ''
+          )
+
+          const coincidePorNombre =
+            Boolean(nombreCategoriaProducto) &&
+            Boolean(nombreCategoriaSeleccionada) &&
+            nombreCategoriaProducto === nombreCategoriaSeleccionada
+
+          return coincidePorId || coincidePorNombre
+        })
+  // ===== G1-CAT · Categorías · fin (filtro) =====
+
+  const productosFiltrados = productosPorCategoria.filter((producto) => {
     if (!termino) return true
 
     const coincideNombre = normalizarTexto(producto.nombre).includes(termino)
@@ -105,7 +151,9 @@ function CatalogoPage() {
 
   const sinResultadosDeBusqueda = Boolean(termino) && productosFiltrados.length === 0
   const sinResultadosPorMarca =
-    !termino && marcaSeleccionada !== null && productosFiltrados.length === 0
+    !termino &&
+    (marcaSeleccionada !== null || categoriaSeleccionadaId !== null) &&
+    productosFiltrados.length === 0
   const catalogoVacio = !termino && (!productos || productos.length === 0)
 
   return (
@@ -142,6 +190,15 @@ function CatalogoPage() {
           isLoading={isLoadingCategorias}
           error={errorCategorias}
           isEmpty={isEmptyCategorias}
+          onCrearCategoria={crearCategoria}
+          siguienteId={siguienteIdCategoria}
+          isCreating={isCreatingCategoria}
+          categoriaSeleccionadaId={categoriaSeleccionadaId}
+          categoriaDetalle={categoriaDetalle}
+          isLoadingDetalle={isLoadingDetalleCategoria}
+          errorDetalle={errorDetalleCategoria}
+          onSeleccionarCategoria={consultarCategoriaPorId}
+          onCerrarDetalle={limpiarDetalleCategoria}
         />
         {/* ===== G1-CAT · Categorías · fin (vista) ===== */}
       </div>
@@ -166,7 +223,7 @@ function CatalogoPage() {
 
       {!isLoading && !error && sinResultadosPorMarca ? (
         <article className={styles.statusCard} role="status">
-          No hay productos para la marca seleccionada.
+          No hay productos para los filtros seleccionados.
         </article>
       ) : null}
 
