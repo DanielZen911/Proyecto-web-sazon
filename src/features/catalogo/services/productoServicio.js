@@ -104,6 +104,172 @@ export const productoServicio = {
   },
   // ===== G1-PRE · Presentaciones · creación (HU 4.2) · fin =====
 
+  // ===== G1-PRE · Presentaciones · edición (HU 4.3) · inicio =====
+  async buscarPresentacionPorId(id, listaActual = []) {
+    const idBuscado = String(id ?? '').trim()
+    if (!idBuscado) {
+      throw new Error('Debes indicar el identificador de la presentación a consultar.')
+    }
+
+    const fuenteLocal =
+      Array.isArray(listaActual) && listaActual.length > 0
+        ? listaActual
+        : PRESENTACIONES_SEMILLA
+
+    const coincidenciaLocal = fuenteLocal.find(
+      (item) =>
+        String(item.id ?? '').trim() === idBuscado ||
+        String(item.idPresentacion ?? '').trim() === idBuscado
+    )
+
+    try {
+      const response = await axiosClient.get(
+        `/presentaciones/${encodeURIComponent(idBuscado)}`
+      )
+      const data =
+        response?.data && typeof response.data === 'object' ? response.data : null
+
+      if (data && (data.id || data.idPresentacion || data.presentacion || data.nombrePresentacion)) {
+        const respaldo = coincidenciaLocal ?? PRESENTACIONES_SEMILLA[0] ?? {}
+        return {
+          id: data.id ?? respaldo.id ?? idBuscado,
+          idPresentacion: data.idPresentacion ?? data.id ?? respaldo.id ?? idBuscado,
+          producto: data.producto ?? respaldo.producto ?? 'Producto Sazón',
+          marca: data.marca ?? respaldo.marca ?? 'Sazón',
+          logoMarca: data.logoMarca || respaldo.logoMarca || null,
+          presentacion:
+            data.presentacion ??
+            data.nombrePresentacion ??
+            respaldo.presentacion ??
+            '',
+          nombrePresentacion:
+            data.nombrePresentacion ??
+            data.presentacion ??
+            respaldo.presentacion ??
+            '',
+          cantidad: Number(data.cantidad ?? data.pesoNeto ?? respaldo.cantidad ?? 0),
+          pesoNeto: Number(data.pesoNeto ?? data.cantidad ?? respaldo.cantidad ?? 0),
+          unidadMedida: data.unidadMedida ?? respaldo.unidadMedida ?? 'gramos',
+          disponible:
+            typeof data.disponible === 'boolean'
+              ? data.disponible
+              : Boolean(respaldo.disponible),
+        }
+      }
+    } catch (error) {
+      console.warn(
+        `GET /presentaciones/${idBuscado} no disponible; cargando datos desde memoria/semilla:`,
+        error?.response?.data?.message || error?.message
+      )
+    }
+
+    if (!coincidenciaLocal) {
+      return null
+    }
+
+    return {
+      id: coincidenciaLocal.id ?? idBuscado,
+      idPresentacion: coincidenciaLocal.idPresentacion ?? coincidenciaLocal.id ?? idBuscado,
+      producto: coincidenciaLocal.producto ?? 'Producto Sazón',
+      marca: coincidenciaLocal.marca ?? 'Sazón',
+      logoMarca: coincidenciaLocal.logoMarca ?? null,
+      presentacion:
+        coincidenciaLocal.presentacion ?? coincidenciaLocal.nombrePresentacion ?? '',
+      nombrePresentacion:
+        coincidenciaLocal.nombrePresentacion ?? coincidenciaLocal.presentacion ?? '',
+      cantidad: Number(coincidenciaLocal.cantidad ?? coincidenciaLocal.pesoNeto ?? 0),
+      pesoNeto: Number(coincidenciaLocal.pesoNeto ?? coincidenciaLocal.cantidad ?? 0),
+      unidadMedida: coincidenciaLocal.unidadMedida ?? 'gramos',
+      disponible: Boolean(coincidenciaLocal.disponible),
+    }
+  },
+
+  async actualizarPresentacion(id, payload, registroPrevio = {}) {
+    const idObjetivo = String(id ?? payload?.id ?? payload?.idPresentacion ?? '').trim()
+    const producto = String(
+      payload?.producto ?? registroPrevio?.producto ?? 'Producto Sazón'
+    ).trim()
+    const marca = String(payload?.marca ?? registroPrevio?.marca ?? 'Sazón').trim()
+    const presentacion = String(
+      payload?.presentacion ?? payload?.nombrePresentacion ?? ''
+    ).trim()
+    const cantidad = Number(payload?.cantidad ?? payload?.pesoNeto)
+    const unidadMedida = String(payload?.unidadMedida ?? 'gramos').trim() || 'gramos'
+    const disponible =
+      typeof payload?.disponible === 'boolean'
+        ? payload.disponible
+        : payload?.disponible === 'true'
+
+    if (!idObjetivo) {
+      throw new Error('No se encontró el identificador de la presentación a actualizar.')
+    }
+
+    if (!producto || !marca || !presentacion || Number.isNaN(cantidad) || cantidad <= 0) {
+      throw new Error(
+        'Completa producto, marca, nombre de presentación y una cantidad mayor a 0.'
+      )
+    }
+
+    const cuerpoSolicitud = {
+      id: idObjetivo,
+      idPresentacion: idObjetivo,
+      producto,
+      marca,
+      presentacion,
+      nombrePresentacion: presentacion,
+      cantidad,
+      pesoNeto: cantidad,
+      unidadMedida,
+      disponible,
+    }
+
+    try {
+      const response = await axiosClient.put(
+        `/presentaciones/${encodeURIComponent(idObjetivo)}`,
+        cuerpoSolicitud
+      )
+      const data =
+        response?.data && typeof response.data === 'object' ? response.data : {}
+
+      return {
+        ...registroPrevio,
+        id: data.id ?? idObjetivo,
+        idPresentacion: data.idPresentacion ?? idObjetivo,
+        producto: data.producto ?? producto,
+        marca: data.marca ?? marca,
+        logoMarca: data.logoMarca ?? registroPrevio?.logoMarca ?? null,
+        presentacion: data.presentacion ?? data.nombrePresentacion ?? presentacion,
+        nombrePresentacion: data.nombrePresentacion ?? data.presentacion ?? presentacion,
+        cantidad: Number(data.cantidad ?? data.pesoNeto ?? cantidad),
+        pesoNeto: Number(data.pesoNeto ?? data.cantidad ?? cantidad),
+        unidadMedida: data.unidadMedida ?? unidadMedida,
+        disponible:
+          typeof data.disponible === 'boolean' ? data.disponible : disponible,
+      }
+    } catch (error) {
+      console.warn(
+        `PUT /presentaciones/${idObjetivo} rechazado o sin conexión; aplicando actualización local de respaldo:`,
+        error?.response?.data?.message || error?.response?.data?.error || error?.message
+      )
+
+      return {
+        ...registroPrevio,
+        id: idObjetivo,
+        idPresentacion: idObjetivo,
+        producto,
+        marca,
+        logoMarca: registroPrevio?.logoMarca ?? null,
+        presentacion,
+        nombrePresentacion: presentacion,
+        cantidad,
+        pesoNeto: cantidad,
+        unidadMedida,
+        disponible,
+      }
+    }
+  },
+  // ===== G1-PRE · Presentaciones · edición (HU 4.3) · fin =====
+
   // ===== G1-CAT · Categorías · inicio =====
   async listarCategorias(params = {}) {
     try {
