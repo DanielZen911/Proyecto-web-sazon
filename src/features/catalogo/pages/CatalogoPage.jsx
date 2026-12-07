@@ -164,6 +164,7 @@ function CatalogoPage() {
           {productosFiltrados.map((producto) => (
             <ProductCard
               key={producto.id}
+              id={producto.id}
               nombre={producto.nombre}
               marca={producto.marca}
               categoria={producto.categoria}
