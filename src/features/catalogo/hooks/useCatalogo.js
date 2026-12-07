@@ -35,10 +35,17 @@ export function useCatalogo() {
     }
   }, [])
 
+  const agregarProducto = async (datosProducto) => {
+    const productoCreado = await catalogoService.crearProducto(datosProducto)
+    setProductos((prevProductos) => [productoCreado, ...prevProductos])
+    return productoCreado
+  }
+
   return {
     productos,
     isLoading,
     error,
     isEmpty: !isLoading && !error && productos.length === 0,
+    agregarProducto,
   }
 }
