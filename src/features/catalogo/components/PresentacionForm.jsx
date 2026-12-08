@@ -41,7 +41,9 @@ function PresentacionForm({ onCrearPresentacion }) {
     const pesoNumero = Number(formData.pesoNeto)
 
     if (!idTrim || !nombreTrim || Number.isNaN(pesoNumero) || pesoNumero <= 0) {
-      setErrorMsg('Verifica que ID Presentación, Nombre Presentación y Peso Neto (mayor a 0) sean válidos.')
+      setErrorMsg(
+        'Verifica que ID Presentación, Nombre Presentación y Peso Neto (mayor a 0) sean válidos.'
+      )
       return
     }
 
@@ -58,7 +60,9 @@ function PresentacionForm({ onCrearPresentacion }) {
       setSuccessMsg(`La presentación "${nombreTrim}" se registró correctamente.`)
       setFormData(ESTADO_INICIAL)
     } catch (error) {
-      setErrorMsg(error?.message || 'Ocurrió un error al registrar la presentación.')
+      setErrorMsg(
+        error?.message || 'Ocurrió un error al registrar la presentación.'
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -69,7 +73,7 @@ function PresentacionForm({ onCrearPresentacion }) {
       className={styles.card}
       aria-labelledby="registrar-presentacion-titulo"
     >
-      <form onSubmit={handleSubmit} noValidate={false}>
+      <form onSubmit={handleSubmit}>
         <fieldset className={styles.fieldset}>
           <legend id="registrar-presentacion-titulo" className={styles.legend}>
             Registrar Nueva Presentación
