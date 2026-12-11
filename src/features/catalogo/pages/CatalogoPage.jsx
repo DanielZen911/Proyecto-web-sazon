@@ -16,6 +16,7 @@ import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
 // ===== G1-CAT · Categorías · fin (imports) =====
 // ===== G1-MAR · Marca · inicio (imports) =====
 import MarcaFiltro from '@/features/catalogo/components/MarcaFiltro'
+import { useFiltroMarca } from '@/features/catalogo/hooks/useFiltroMarca'
 import { useMarcas } from '@/features/catalogo/hooks/useMarcas'
 import MarcaForm from '@/features/catalogo/components/MarcaForm'
 // ===== G1-MAR · Marca · fin (imports) =====
@@ -76,22 +77,8 @@ function CatalogoPage() {
   } = useMarcas()
   const [marcaSeleccionada, setMarcaSeleccionada] = useState(null)
 
-  const marcaActual = (marcas || []).find(
-    (m) => Number(m.idMarca) === Number(marcaSeleccionada)
-  )
-
-  const productosPorMarca =
-    marcaSeleccionada === null
-      ? productos || []
-      : (productos || []).filter((p) => {
-          if (p.idMarca !== undefined && p.idMarca !== null) {
-            return Number(p.idMarca) === Number(marcaSeleccionada)
-          }
-          return (
-            normalizarTexto(p.marca) ===
-            normalizarTexto(marcaActual?.nombreMarca)
-          )
-        })
+  // HU 1.3: el filtrado por marca se le pide al servicio
+  const productosPorMarca = useFiltroMarca(productos, marcaSeleccionada)
   // ===== G1-MAR · Marca · fin (estado) =====
 
   // ===== G1-PRE · Presentaciones · creación y edición (HU 4.2 / HU 4.3) · inicio (estado) =====
