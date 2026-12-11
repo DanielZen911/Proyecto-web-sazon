@@ -18,7 +18,6 @@ import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
 import MarcaFiltro from '@/features/catalogo/components/MarcaFiltro'
 import { useFiltroMarca } from '@/features/catalogo/hooks/useFiltroMarca'
 import { useMarcas } from '@/features/catalogo/hooks/useMarcas'
-import MarcaForm from '@/features/catalogo/components/MarcaForm'
 // ===== G1-MAR · Marca · fin (imports) =====
 import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
@@ -170,20 +169,16 @@ function CatalogoPage() {
 
       <div className={styles.filtrosSuperioresGrid}>
         {/* ===== G1-MAR · Marca · inicio (vista) ===== */}
-        <div>
-          <MarcaFiltro
-            marcas={marcas}
-            marcaSeleccionada={marcaSeleccionada}
-            onSeleccionarMarca={setMarcaSeleccionada}
-            cargando={cargandoMarcas}
-            error={errorMarcas}
-          />
-          <MarcaForm
-            onCrearMarca={crearMarca}
-            siguienteId={siguienteIdMarca}
-            creando={creandoMarca}
-          />
-        </div>
+        <MarcaFiltro
+          marcas={marcas}
+          marcaSeleccionada={marcaSeleccionada}
+          onSeleccionarMarca={setMarcaSeleccionada}
+          cargando={cargandoMarcas}
+          error={errorMarcas}
+          onCrearMarca={crearMarca}
+          siguienteId={siguienteIdMarca}
+          creando={creandoMarca}
+        />
         {/* ===== G1-MAR · Marca · fin (vista) ===== */}
 
         {/* ===== G1-CAT · Categorías · inicio (vista) ===== */}
