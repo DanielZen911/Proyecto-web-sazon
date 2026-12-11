@@ -17,6 +17,7 @@ import { useCategorias } from '@/features/catalogo/hooks/useCategorias'
 // ===== G1-MAR · Marca · inicio (imports) =====
 import MarcaFiltro from '@/features/catalogo/components/MarcaFiltro'
 import { useMarcas } from '@/features/catalogo/hooks/useMarcas'
+import MarcaForm from '@/features/catalogo/components/MarcaForm'
 // ===== G1-MAR · Marca · fin (imports) =====
 import styles from './CatalogoPage.module.css'
 import { useSearch } from '@/core/context/useSearch'
@@ -65,7 +66,14 @@ function CatalogoPage() {
   // ===== G1-CAT · Categorías · fin (estado) =====
 
   // ===== G1-MAR · Marca · inicio (estado) =====
-  const { marcas, cargandoMarcas, errorMarcas } = useMarcas()
+  const {
+    marcas,
+    cargandoMarcas,
+    errorMarcas,
+    crearMarca,
+    creandoMarca,
+    siguienteIdMarca,
+  } = useMarcas()
   const [marcaSeleccionada, setMarcaSeleccionada] = useState(null)
 
   const marcaActual = (marcas || []).find(
@@ -175,13 +183,20 @@ function CatalogoPage() {
 
       <div className={styles.filtrosSuperioresGrid}>
         {/* ===== G1-MAR · Marca · inicio (vista) ===== */}
-        <MarcaFiltro
-          marcas={marcas}
-          marcaSeleccionada={marcaSeleccionada}
-          onSeleccionarMarca={setMarcaSeleccionada}
-          cargando={cargandoMarcas}
-          error={errorMarcas}
-        />
+        <div>
+          <MarcaFiltro
+            marcas={marcas}
+            marcaSeleccionada={marcaSeleccionada}
+            onSeleccionarMarca={setMarcaSeleccionada}
+            cargando={cargandoMarcas}
+            error={errorMarcas}
+          />
+          <MarcaForm
+            onCrearMarca={crearMarca}
+            siguienteId={siguienteIdMarca}
+            creando={creandoMarca}
+          />
+        </div>
         {/* ===== G1-MAR · Marca · fin (vista) ===== */}
 
         {/* ===== G1-CAT · Categorías · inicio (vista) ===== */}
