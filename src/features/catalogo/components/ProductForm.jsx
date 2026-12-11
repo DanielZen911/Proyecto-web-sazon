@@ -11,14 +11,27 @@ const ESTADO_INICIAL = {
 }
 
 /**
- * Formulario controlado para el alta de nuevos productos Nutresa
+ * Formulario desplegable y controlado para el alta de nuevos productos Nutresa
  * con validación de tipos HTML5 e integridad referencial de llaves foráneas.
  */
 function ProductForm({ marcas = [], categorias = [], onCrearProducto }) {
+  const [abierto, setAbierto] = useState(false)
   const [formData, setFormData] = useState(ESTADO_INICIAL)
   const [errores, setErrores] = useState({})
   const [enviando, setEnviando] = useState(false)
   const [mensajeEstado, setMensajeEstado] = useState(null)
+
+  const handleAbrir = () => {
+    setAbierto(true)
+    setMensajeEstado(null)
+  }
+
+  const handleCerrar = () => {
+    setAbierto(false)
+    setFormData(ESTADO_INICIAL)
+    setErrores({})
+    setMensajeEstado(null)
+  }
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -41,7 +54,6 @@ function ProductForm({ marcas = [], categorias = [], onCrearProducto }) {
       nuevosErrores.nombre = 'El nombre debe tener entre 3 y 80 caracteres.'
     }
 
-    // Validación estricta de llave foránea contra catálogo base de marcas
     const marcaValida = (marcas || []).find(
       (m) => Number(m.idMarca ?? m.id) === Number(formData.idMarca),
     )
@@ -49,7 +61,6 @@ function ProductForm({ marcas = [], categorias = [], onCrearProducto }) {
       nuevosErrores.idMarca = 'Selecciona una marca válida del catálogo oficial.'
     }
 
-    // Validación estricta de llave foránea contra catálogo base de categorías
     const categoriaValida = (categorias || []).find(
       (c) => Number(c.idCategoria ?? c.id) === Number(formData.idCategoria),
     )
@@ -103,10 +114,7 @@ function ProductForm({ marcas = [], categorias = [], onCrearProducto }) {
 
       setFormData(ESTADO_INICIAL)
       setErrores({})
-      setMensajeEstado({
-        tipo: 'success',
-        texto: 'Producto registrado correctamente en el catálogo.',
-      })
+      setAbierto(false)
     } catch (err) {
       setMensajeEstado({
         tipo: 'error',
@@ -115,6 +123,16 @@ function ProductForm({ marcas = [], categorias = [], onCrearProducto }) {
     } finally {
       setEnviando(false)
     }
+  }
+
+  if (!abierto) {
+    return (
+      <div className={styles.toggleBar}>
+        <button type="button" className={styles.openBtn} onClick={handleAbrir}>
+          + Agregar producto nuevo
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -128,6 +146,15 @@ function ProductForm({ marcas = [], categorias = [], onCrearProducto }) {
             Asocia el producto a una marca y categoría oficial del portafolio Nutresa.
           </p>
         </div>
+
+        <button
+          type="button"
+          className={styles.closeIconBtn}
+          onClick={handleCerrar}
+          aria-label="Cerrar formulario de nuevo producto"
+        >
+          ✕ Cerrar
+        </button>
       </header>
 
       {mensajeEstado ? (
@@ -274,6 +301,14 @@ function ProductForm({ marcas = [], categorias = [], onCrearProducto }) {
         </div>
 
         <div className={`${styles.actionsRow} ${styles.fullWidth}`}>
+          <button
+            type="button"
+            className={styles.cancelBtn}
+            onClick={handleCerrar}
+            disabled={enviando}
+          >
+            Cancelar
+          </button>
           <button type="submit" className={styles.submitBtn} disabled={enviando}>
             {enviando ? 'Registrando...' : '+ Guardar producto'}
           </button>

@@ -1,3 +1,30 @@
+.toggleBar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.openBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  border: none;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.openBtn:hover {
+  background-color: var(--color-green-night);
+  transform: translateY(-1px);
+}
+
 .formCard {
   display: grid;
   gap: var(--space-md);
@@ -13,7 +40,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-sm);
 }
 
@@ -26,6 +53,25 @@
 .formSubtitle {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+.closeIconBtn {
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-header-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.closeIconBtn:hover {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-surface);
 }
 
 .formGrid {
@@ -114,6 +160,23 @@
   gap: var(--space-sm);
 }
 
+.cancelBtn {
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--color-header-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.cancelBtn:hover:not(:disabled) {
+  background-color: var(--color-bg-secondary);
+}
+
 .submitBtn {
   padding: var(--space-sm) var(--space-lg);
   border: none;
@@ -131,7 +194,8 @@
   background-color: var(--color-green-night);
 }
 
-.submitBtn:disabled {
+.submitBtn:disabled,
+.cancelBtn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
